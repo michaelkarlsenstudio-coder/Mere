@@ -1,0 +1,9 @@
+{
+  "name": "mere-storefront",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MERE — jewelry storefront with Stripe checkout and order tracking (Vercel).",
+  "dependencies": {
+    "stripe": "^16.12.0"
+  }
+}

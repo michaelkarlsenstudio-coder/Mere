@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Order confirmed — MERE</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--accent:#a9854f;--line:#e4e4e4;--ink:#111;--muted:#6b6b6b}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Inter",sans-serif;color:var(--ink);background:#fff;font-size:14px;line-height:1.6}
+:focus-visible{outline:2px solid #111;outline-offset:3px}
+.topbar{border-bottom:1px solid var(--line);height:64px;display:flex;align-items:center;justify-content:center}
+.logo{font-weight:700;letter-spacing:.34em;text-indent:.34em;font-size:21px;color:#111;text-decoration:none}
+.wrap{max-width:620px;margin:0 auto;padding:80px 24px}
+.badge{width:64px;height:64px;border-radius:500px;background:var(--accent);display:grid;place-items:center;margin:0 auto 28px}
+.badge svg{width:30px;height:30px;stroke:#fff;stroke-width:2.2;fill:none}
+h1{font-size:30px;font-weight:300;letter-spacing:-.02em;text-align:center;margin-bottom:10px}
+.sub{text-align:center;color:var(--muted);margin-bottom:36px}
+.card{border:1px solid var(--line);border-radius:2px;padding:24px;margin-bottom:24px}
+.row{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
+.row:last-child{border-bottom:none}
+.row dt{color:var(--muted)}
+.row dd{font-weight:600;text-align:right;word-break:break-all}
+.btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:48px;padding:0 26px;border-radius:500px;font-size:14px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;text-decoration:none;transition:transform .2s}
+.btn--dark{background:#000;color:#fff}
+.btn--ghost{background:#fff;color:#111;border:1px solid var(--line)}
+.btn:hover{transform:translateY(-2px)}
+.note{text-align:center;color:var(--muted);font-size:12px;margin-top:22px}
+</style>
+</head>
+<body>
+<div class="topbar"><a class="logo" href="/">MERE</a></div>
+<div class="wrap">
+  <div class="badge"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></div>
+  <h1>Thank you for your order</h1>
+  <p class="sub" id="sub">Your order is confirmed. A receipt is on its way to your inbox.</p>
+
+  <dl class="card" id="details" hidden>
+    <div class="row"><dt>Order number</dt><dd id="orderNo">—</dd></div>
+    <div class="row"><dt>Payment</dt><dd id="payStatus">—</dd></div>
+    <div class="row"><dt>Total</dt><dd id="total">—</dd></div>
+    <div class="row"><dt>Tracking number</dt><dd id="trackNo">—</dd></div>
+  </dl>
+
+  <div class="btns">
+    <a class="btn btn--dark" id="trackLink" href="/track.html">Track your order</a>
+    <a class="btn btn--ghost" href="/">Continue shopping</a>
+  </div>
+  <p class="note">Keep your order ID handy — you can paste it on the tracking page any time.</p>
+</div>
+
+<script>
+const params = new URLSearchParams(location.search);
+const sid = params.get('session_id');
+if (sid) {
+  document.getElementById('trackLink').href = '/track.html?id=' + encodeURIComponent(sid);
+  fetch('/api/track?id=' + encodeURIComponent(sid))
+    .then(r => r.json())
+    .then(d => {
+      if (d.error) return;
+      document.getElementById('details').hidden = false;
+      document.getElementById('orderNo').textContent = '#' + d.orderNumber;
+      document.getElementById('payStatus').textContent = d.paymentStatus === 'paid' ? 'Paid' : d.paymentStatus;
+      document.getElementById('trackNo').textContent = d.trackingNumber;
+      const amt = (d.amountTotal/100).toFixed(2).replace('.', ',');
+      document.getElementById('total').textContent = '€' + amt;
+      if (d.email) document.getElementById('sub').textContent =
+        'Your order is confirmed. A receipt is on its way to ' + d.email + '.';
+    })
+    .catch(()=>{});
+}
+</script>
+</body>
+</html>
